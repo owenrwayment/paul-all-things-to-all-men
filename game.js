@@ -150,9 +150,7 @@ for(const frames of [mainFrames.slice(0,12),mainFrames.slice(12)]){
  const scale=Math.min(22/Math.max(...frames.map(b=>b.w)),30/Math.max(...frames.map(b=>b.h)));
  for(const b of frames){const dw=Math.round(b.w*scale),dh=Math.round(b.h*scale);ac.drawImage(source,b.x,b.y,b.w,b.h,b.col*24+Math.floor((24-dw)/2),b.row*32+31-dh,dw,dh);}
 }
-for(let dir=0;dir<4;dir++)for(let pose=1;pose<=2;pose++){
- ac.clearRect(dir*24,pose*32,24,13);ac.drawImage(atlas,dir*24,0,24,13,dir*24,pose*32,24,13);
-}
+steadyWalkUpperBody(ac,atlas);
 // Retain the approved front torso while the alternate stride changes the legs.
 // This prevents a source-art mantle continuity error from flashing during play.
 const torso=document.createElement('canvas');torso.width=24;torso.height=23;
@@ -422,8 +420,7 @@ const motionImage=new Image();motionImage.onload=()=>{
  const out=document.createElement('canvas');out.width=96;out.height=192;const oc=out.getContext('2d');oc.imageSmoothingEnabled=true;oc.imageSmoothingQuality='high';
  for(let person=0;person<2;person++){const frames=bounds.slice(person*12,person*12+12),scale=Math.min(22/Math.max(...frames.map(b=>b.r-b.l+1)),30/Math.max(...frames.map(b=>b.b-b.t+1)));
  for(let i=0;i<12;i++){const b=frames[i],dw=Math.round((b.r-b.l+1)*scale),dh=Math.round((b.b-b.t+1)*scale),row=person*3+Math.floor(i/4),col=i%4;oc.drawImage(src,b.l,b.t,b.r-b.l+1,b.b-b.t+1,col*24+Math.floor((24-dw)/2),row*32+31-dh,dw,dh);}}
- // Keep the exact idle head pixels throughout the gait to prevent facial flicker.
- for(let person=0;person<2;person++)for(let dir=0;dir<4;dir++)for(let pose=1;pose<=2;pose++){const sy=person*96,dy=sy+pose*32;oc.clearRect(dir*24,dy,24,13);oc.drawImage(out,dir*24,sy,24,13,dir*24,dy,24,13);}
+ for(let person=0;person<2;person++)steadyWalkUpperBody(oc,out,person*3);
  const pixels=oc.getImageData(0,0,96,192);for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=pixels.data[i]<160?0:255;oc.putImageData(pixels,0,0);motionAtlas=out;
 };motionImage.src='assets/resident-motion-v2.png';
 function showDialogueSource(source){

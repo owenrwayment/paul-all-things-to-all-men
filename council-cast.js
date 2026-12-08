@@ -35,6 +35,16 @@ function loadCastSheet(url,rows,done,columns=4){const image=new Image();image.on
  };image.onerror=()=>{console.error('Council artwork failed to load:',url);const note=document.querySelector('#loading');if(note)note.textContent='Council artwork could not load. Refresh to retry.';};image.src=url;}
 function castFrame(c,src,b,x,y,w,h,scale){const dw=Math.round(b.w*scale),dh=Math.round(b.h*scale);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(src,b.x,b.y,b.w,b.h,x+Math.floor((w-dw)/2),y+h-dh-1,dw,dh);}
 function hardAlpha(c,w,h){const p=c.getImageData(0,0,w,h);for(let i=3;i<p.data.length;i+=4)p.data[i]=p.data[i]<160?0:255;c.putImageData(p,0,0);}
+// Keep the head, collar and upper shoulders together. A cut at the neck
+// makes the idle head appear to float when the stride shifts the collar.
+function steadyWalkUpperBody(context, sheet, firstRow=0){
+ const upperBodyHeight=17, idleY=firstRow*32;
+ for(let direction=0;direction<4;direction++)for(let pose=1;pose<=2;pose++){
+  const x=direction*24, y=idleY+pose*32;
+  context.clearRect(x,y,24,upperBodyHeight);
+  context.drawImage(sheet,x,idleY,24,upperBodyHeight,x,y,24,upperBodyHeight);
+ }
+}
 loadCastSheet('assets/council-cast-v1.png',2,(src,frames)=>{
  CouncilCast.faces=frames.slice(0,4).map(b=>{const out=document.createElement('canvas');out.width=out.height=64;const c=out.getContext('2d');castFrame(c,src,b,0,0,64,64,Math.min(62/b.w,62/b.h));hardAlpha(c,64,64);return out;});
  const out=document.createElement('canvas');out.width=96;out.height=32;const c=out.getContext('2d');frames.slice(4).forEach((b,i)=>castFrame(c,src,b,i*24,0,24,32,Math.min(22/b.w,30/b.h)));hardAlpha(c,96,32);CouncilCast.idle=out;if(typeof finishLoading==='function')finishLoading();
@@ -42,7 +52,7 @@ loadCastSheet('assets/council-cast-v1.png',2,(src,frames)=>{
 loadCastSheet('assets/witness-motion-v2.png',6,(src,frames)=>{
  const out=document.createElement('canvas');out.width=96;out.height=192;const c=out.getContext('2d');
  for(let person=0;person<2;person++){const set=frames.slice(person*12,person*12+12),scale=Math.min(22/Math.max(...set.map(b=>b.w)),30/Math.max(...set.map(b=>b.h)));set.forEach((b,i)=>castFrame(c,src,b,(i%4)*24,(person*3+Math.floor(i/4))*32,24,32,scale));}
- for(let p=0;p<2;p++)for(let d=0;d<4;d++)for(let pose=1;pose<=2;pose++){c.clearRect(d*24,p*96+pose*32,24,13);c.drawImage(out,d*24,p*96,24,13,d*24,p*96+pose*32,24,13);}
+ for(let person=0;person<2;person++)steadyWalkUpperBody(c,out,person*3);
  // Source left profiles face right; render a mirrored profile for left movement.
  for(let row=0;row<6;row++){const frame=document.createElement('canvas');frame.width=24;frame.height=32;frame.getContext('2d').drawImage(out,48,row*32,24,32,0,0,24,32);c.clearRect(24,row*32,24,32);c.save();c.translate(48,row*32);c.scale(-1,1);c.drawImage(frame,0,0);c.restore();}
  hardAlpha(c,96,192);CouncilCast.motion=out;if(typeof finishLoading==='function')finishLoading();

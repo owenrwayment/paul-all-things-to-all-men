@@ -32,7 +32,7 @@ loadCastSheet('assets/paul-motion-v2.png',3,(src,frames)=>{
   c.drawImage(src,b.x,b.y,b.w,b.h,Math.floor((24-dw)/2),31-dh,dw,dh);c.restore();
  });
  // Generated profiles both face right: the whole left column is mirrored above.
- for(let dir=0;dir<4;dir++)for(let pose=1;pose<=2;pose++){c.clearRect(dir*24,pose*32,24,13);c.drawImage(out,dir*24,0,24,13,dir*24,pose*32,24,13);}
+ steadyWalkUpperBody(c,out);
  hardAlpha(c,96,96);SaulAtlas=out;finishLoading();
 });
 function drawPaul(x,y,dir=0,moving=false,distance=0){

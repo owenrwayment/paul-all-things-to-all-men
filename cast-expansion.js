@@ -27,7 +27,7 @@ loadCastSheet('assets/town-residents-v1.png',6,(src,frames)=>{
  for(let person=0;person<2;person++){
   const set=frames.slice(person*12,person*12+12),scale=Math.min(22/Math.max(...set.map(b=>b.w)),30/Math.max(...set.map(b=>b.h)));
   set.forEach((b,i)=>castFrame(c,src,b,i%4*24,(person*3+Math.floor(i/4))*32,24,32,scale));
-  for(let dir=0;dir<4;dir++)for(let pose=1;pose<=2;pose++){const sy=person*96,dy=sy+pose*32;c.clearRect(dir*24,dy,24,13);c.drawImage(out,dir*24,sy,24,13,dir*24,dy,24,13);}
+  steadyWalkUpperBody(c,out,person*3);
  }
  hardAlpha(c,96,192);ExtraCast.town=out;if(typeof finishLoading==='function')finishLoading();
 });
